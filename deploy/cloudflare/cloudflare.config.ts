@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/config";
+import { bindings, defineConfig, defineContainer, exports } from "cf/config";
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 
 const container = defineContainer({
@@ -19,10 +19,8 @@ export default defineConfig({
     workersDev: false,
     previewUrls: false,
     observability: { enabled: true },
-    triggers: [
-      triggers.fetch({ pattern: "erp-pilot.fulcrumfoundry.com/*", zone: "fulcrumfoundry.com" }),
-      triggers.scheduled({ schedule: "* * * * *" }),
-    ],
+    // The pilot is offline. Restore both triggers at an intentional restart.
+    triggers: [],
     exports: { ERP: exports.durableObject({ storage: "sqlite", container }) },
     env: {
       DATABASE_URL: bindings.secret(),

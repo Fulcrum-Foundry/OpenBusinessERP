@@ -23,6 +23,18 @@ and workers.dev and preview endpoints are disabled. ERP login and ERP roles
 remain separate from Access. Manage the admission list in this application's
 Access policy; do not change account-wide policies.
 
+## Pilot status
+
+The pilot was shut down on December 2, 2026. Its HTTP route and minute cron
+are disabled. Supabase and the private R2 bucket hold its persistent data.
+The Worker, container application, and Cloudflare Access configuration are
+retained for restart.
+
+To bring the pilot back, restore the two trigger entries and the `triggers`
+import from commit `462c896` in `cloudflare.config.ts`. Run
+`cf --profile fulcrum workers triggers deploy` from this directory.
+Verify the protected health endpoint and file access after startup.
+
 ## Deploy
 
 From this directory, with Docker running:
@@ -62,7 +74,7 @@ SQLite databases or additional concurrent writers to this mount. Advanced BIM,
 vector-index, and large import workloads require their own qualification before
 production use. This is a single-instance pilot, not a high-availability setup.
 
-A minute cron keeps the instance active so upstream in-process schedulers can
+When the pilot is enabled, a minute cron keeps the instance active so upstream in-process schedulers can
 run. It therefore consumes container resources while idle. Restarts still
 interrupt background work; this is not an exactly-once job execution system.
 Demo data/login are disabled. Application pool size is 5 with 3 overflow slots.
